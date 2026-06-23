@@ -111,6 +111,13 @@ tbody tr:last-child td { border-bottom: none; }
     border: none; background: transparent; padding: 2px 0; font-weight: 600;
   }
   .print-cliente label { margin-bottom: 2px; }
+  .print-dir-row { flex-wrap: wrap; row-gap: 10px; }
+  .print-dir-row .form-group.wide {
+    flex: 1 1 100%; min-width: 100%;
+  }
+  .print-dir-row .form-group.narrow {
+    flex: 0 0 160px; min-width: 0;
+  }
 }
 .print-qty { display: none; }
 @media (max-width: 680px) {
@@ -340,7 +347,7 @@ class RemitoApp {
           <input type="text" id="cli-cuit" placeholder="Ej. 20-12345678-9" value="${c.cuit || ''}">
         </div>
       </div>
-      <div class="form-row" style="margin-top:14px">
+      <div class="form-row print-dir-row" style="margin-top:14px">
         <div class="form-group wide">
           <label>Dirección de entrega</label>
           <input type="text" id="cli-direccion" placeholder="Ej. Av. Corrientes 1234, CABA" value="${c.direccion || ''}">
