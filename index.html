@@ -107,6 +107,10 @@ tbody tr:last-child td { border-bottom: none; }
   .summary-box, .bultos-box { border: 1px solid #ddd; }
   .btn-rm, .qty-ctrl { display: none; }
   input[type="date"] { border: none; font-size: 13px; padding: 0; }
+  .print-cliente input[type="text"] {
+    border: none; background: transparent; padding: 2px 0; font-weight: 600;
+  }
+  .print-cliente label { margin-bottom: 2px; }
 }
 .print-qty { display: none; }
 @media (max-width: 680px) {
@@ -320,7 +324,7 @@ class RemitoApp {
 
   renderClienteCard() {
     const c = this.cliente;
-    return `<div class="card no-print">
+    return `<div class="card print-cliente">
       <div class="card-title">Datos del cliente</div>
       <div class="form-row">
         <div class="form-group wide">
