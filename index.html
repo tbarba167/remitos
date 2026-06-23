@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barda Home — Remitos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --brown: #3D1F0D; --terra: #C47A3A; --cream: #F2E8D9;
+  --light-cream: #FAF6F0; --sand: #E8DDD0; --stone: #9E8878;
+  --white: #FFFDF9; --error: #B94040;
+  --font-d: 'Playfair Display', serif; --font-b: 'Mulish', sans-serif;
+}
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-b); background: var(--light-cream); color: var(--brown); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+.card { background: var(--white); border: 1.5px solid var(--sand); border-radius: 12px; padding: 28px 32px; margin-bottom: 28px; box-shadow: 0 2px 16px rgba(61,31,13,0.04); }
+.card-title { font-family: var(--font-d); font-size: 20px; color: var(--brown); margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid var(--sand); }
+.tabs { display: flex; gap: 0; margin-bottom: 24px; border: 1.5px solid var(--sand); border-radius: 8px; overflow: hidden; width: fit-content; }
+.tab { padding: 9px 20px; border: none; background: transparent; cursor: pointer; font-family: var(--font-b); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--stone); transition: all 0.2s; border-right: 1px solid var(--sand); }
+.tab:last-child { border-right: none; }
+.tab.active { background: var(--brown); color: var(--cream); }
+.tab:not(.active):hover { background: var(--cream); }
+.form-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+.form-row + .form-row { margin-top: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 150px; }
+.form-group.narrow { flex: 0 0 80px; min-width: 80px; }
+.form-group.wide { flex: 0 0 240px; min-width: 200px; }
+label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--stone); font-weight: 600; }
+select, input[type="number"], input[type="text"], input[type="date"] { padding: 10px 14px; border: 1.5px solid var(--sand); border-radius: 7px; font-family: var(--font-b); font-size: 14px; color: var(--brown); background: var(--white); transition: border-color 0.2s, box-shadow 0.2s; -webkit-appearance: none; appearance: none; }
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239E8878' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 34px; cursor: pointer; }
+select:focus, input:focus { outline: none; border-color: var(--terra); box-shadow: 0 0 0 3px rgba(196,122,58,0.12); }
+select:disabled { opacity: 0.45; cursor: not-allowed; }
+.micro-section { background: rgba(196,122,58,0.07); border: 1.5px solid rgba(196,122,58,0.25); border-radius: 9px; padding: 16px 18px; margin-top: 14px; }
+.micro-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--terra); font-weight: 700; margin-bottom: 12px; }
+.dims-wrap { display: flex; align-items: center; gap: 8px; }
+.dims-wrap input { width: 80px; flex: none; }
+.dims-sep { color: var(--stone); font-size: 18px; font-weight: 300; }
+.dims-m2 { font-size: 11px; color: var(--terra); margin-top: 4px; font-weight: 600; }
+.price-wrap { display: flex; align-items: center; gap: 6px; }
+.price-badge { display: flex; align-items: center; justify-content: flex-end; padding: 10px 14px; background: var(--cream); border: 1.5px solid var(--sand); border-radius: 7px; font-size: 15px; font-weight: 700; color: var(--terra); min-height: 42px; white-space: nowrap; flex: 1; }
+.price-badge.overridden { border-color: var(--terra); background: #FDF3E8; }
+.price-edit-input { width: 130px; text-align: right; font-weight: 700; color: var(--terra); flex: 1; }
+.btn-edit-price { width: 34px; height: 34px; flex: none; border: 1.5px solid var(--sand); border-radius: 6px; background: var(--white); color: var(--stone); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+.btn-edit-price:hover { border-color: var(--terra); color: var(--terra); background: #FDF3E8; }
+.btn-edit-price:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn-edit-price.active { background: var(--terra); border-color: var(--terra); color: var(--white); }
+.btn-edit-price svg { width: 15px; height: 15px; }
+.price-override-tag { font-size: 10px; color: var(--terra); font-weight: 700; letter-spacing: 0.04em; margin-top: 4px; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.price-override-tag:hover { text-decoration: underline; }
+.btn-add { padding: 10px 22px; background: var(--brown); color: var(--cream); border: none; border-radius: 7px; font-family: var(--font-b); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; cursor: pointer; transition: background 0.2s, transform 0.1s; min-height: 42px; white-space: nowrap; }
+.btn-add:hover { background: var(--terra); }
+.btn-add:active { transform: scale(0.97); }
+.btn-add:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+.quote-empty { text-align: center; padding: 44px 0; color: var(--stone); font-size: 14px; font-style: italic; font-family: var(--font-d); }
+table { width: 100%; border-collapse: collapse; }
+thead th { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--stone); font-weight: 600; font-family: var(--font-b); padding: 8px 12px 12px; text-align: left; border-bottom: 2px solid var(--sand); }
+thead th:last-child { text-align: right; }
+.table-scroll { width: 100%; overflow-x: auto; }
+thead th:nth-child(3), thead th:nth-child(4) { white-space: nowrap; }
+tbody td:nth-child(3), tbody td:nth-child(4) { white-space: nowrap; min-width: 92px; }
+tbody td { padding: 13px 12px; border-bottom: 1px solid var(--sand); font-size: 14px; vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+.td-name { font-weight: 600; }
+.td-detail { font-size: 12px; color: var(--stone); margin-top: 2px; }
+.td-right { text-align: right; }
+.td-strong { font-weight: 700; }
+.qty-ctrl { display: flex; align-items: center; gap: 6px; }
+.qty-btn { width: 26px; height: 26px; border: 1.5px solid var(--sand); border-radius: 5px; background: var(--white); color: var(--brown); font-size: 16px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s; flex-shrink: 0; }
+.qty-btn:hover { background: var(--cream); }
+.qty-num { width: 34px; text-align: center; font-weight: 600; font-size: 14px; }
+.btn-rm { background: none; border: none; color: var(--stone); cursor: pointer; font-size: 20px; line-height: 1; padding: 2px 6px; border-radius: 4px; transition: color 0.15s, background 0.15s; }
+.btn-rm:hover { color: var(--error); background: rgba(185,64,64,0.08); }
+.summary-wrap { display: flex; justify-content: flex-end; margin-top: 4px; }
+.summary-box { width: 400px; border: 1.5px solid var(--sand); border-radius: 10px; overflow: hidden; background: var(--white); }
+.summary-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 13px 18px; border-bottom: 1px solid var(--sand); font-size: 14px; gap: 8px; }
+.summary-row:last-child { border-bottom: none; }
+.s-label { color: var(--stone); font-size: 13px; }
+.s-value { font-weight: 600; white-space: nowrap; flex-shrink: 0; margin-left: 12px; }
+.summary-row.total-row { background: var(--cream); padding: 16px 18px; flex-wrap: wrap; }
+.total-label { font-family: var(--font-d); font-size: 17px; color: var(--brown); }
+.total-value { font-family: var(--font-d); font-size: 20px; color: var(--terra); white-space: nowrap; flex-shrink: 0; margin-left: 12px; }
+.bultos-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border: 1.5px solid var(--sand); border-radius: 10px; background: var(--white); margin-top: 16px; }
+.bultos-label { font-family: var(--font-d); font-size: 16px; color: var(--brown); }
+.bultos-input { width: 100px; text-align: center; font-size: 16px; font-weight: 700; }
+.state-msg { text-align: center; padding: 64px 24px; color: var(--stone); }
+.spinner { display: inline-block; width: 28px; height: 28px; border: 2.5px solid var(--sand); border-top-color: var(--terra); border-radius: 50%; animation: spin 0.75s linear infinite; margin-bottom: 14px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.pending-msg { text-align: center; padding: 36px 24px; color: var(--stone); background: var(--cream); border-radius: 9px; font-size: 14px; line-height: 1.7; }
+.actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 18px; }
+.btn-print { padding: 11px 28px; background: var(--terra); color: var(--white); border: none; border-radius: 8px; font-family: var(--font-b); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; gap: 8px; }
+.btn-print:hover { background: var(--brown); }
+.btn-clear { padding: 11px 22px; background: transparent; color: var(--stone); border: 1.5px solid var(--sand); border-radius: 8px; font-family: var(--font-b); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.btn-clear:hover { border-color: var(--error); color: var(--error); }
+.remito-input { width: 130px; padding: 7px 12px; border: 1.5px solid var(--sand); border-radius: 7px; font-family: var(--font-b); font-size: 13px; color: var(--brown); background: var(--white); outline: none; text-align: center; font-weight: 600; }
+.remito-input:focus { border-color: var(--terra); box-shadow: 0 0 0 3px rgba(196,122,58,0.12); }
+@media print {
+  body { background: white; font-size: 13px; }
+  header { box-shadow: none !important; position: static !important; }
+  .no-print { display: none !important; }
+  .print-qty { display: inline !important; }
+  .card { box-shadow: none; border: 1px solid #ddd; margin-bottom: 16px; padding: 18px 20px; }
+  main { padding: 0 !important; }
+  .summary-box, .bultos-box { border: 1px solid #ddd; }
+  .btn-rm, .qty-ctrl { display: none; }
+  input[type="date"] { border: none; font-size: 13px; padding: 0; }
+}
+.print-qty { display: none; }
+@media (max-width: 680px) {
+  header { padding: 12px 16px !important; flex-wrap: wrap; row-gap: 10px; }
+  main { padding: 20px 14px 48px !important; }
+  .card { padding: 18px 16px; }
+  .form-row { flex-direction: column; }
+  .form-group.narrow, .form-group.wide { flex: none; min-width: 0; width: 100%; }
+  .summary-box { width: 100%; }
+  .actions { flex-direction: column; }
+  .bultos-box { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<header style="background:var(--white);border-bottom:1.5px solid var(--sand);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(61,31,13,0.06);position:sticky;top:0;z-index:100">
+  <div style="display:flex;align-items:center;gap:16px">
+    <div style="font-family:var(--font-d);font-size:22px;font-weight:600;color:var(--brown);letter-spacing:0.01em">Barda Home</div>
+    <div style="width:1px;height:36px;background:var(--sand)"></div>
+    <div style="font-family:var(--font-b);font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--terra);font-weight:600">Remitos</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--stone);font-weight:600;white-space:nowrap">Remito Nro.</span>
+      <input type="number" id="remito-numero" class="remito-input" placeholder="0000" min="0" step="1">
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--stone);font-weight:600">Fecha</span>
+      <input type="date" id="remito-fecha" style="padding:7px 12px;border:1.5px solid var(--sand);border-radius:7px;font-family:var(--font-b);font-size:13px;color:var(--brown);background:var(--white);cursor:pointer;outline:none">
+    </div>
+  </div>
+</header>
+
+<main style="max-width:1080px;margin:0 auto;padding:36px 24px 60px">
+  <div id="app">
+    <div class="card">
+      <div class="state-msg">
+        <div class="spinner"></div>
+        <div>Cargando lista de precios...</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+class RemitoApp {
+  API_URL = 'https://script.google.com/macros/s/AKfycbxJZBAhXO_D-tJjy6Wnp40Tl0ZZdJuDYfMhQIKopaSWGPZ8olLW1IDuoUsPSfM78-FM/exec';
+  FABRIC_NAMES = ['Lienzo', 'Lino', 'Pana', 'Funda Tusor', 'Sin Tela'];
+
+  chairsData = [];
+  chairColorLists = {};
+  tablesData = [];
+  mesaOptions = { baseTypes: [], microColores: [], microVeteados: [], microBrillos: [] };
+  circularData = [];
+  circularOptions = { baseTypes: [], microColores: [], microVeteados: [], microBrillos: [] };
+  ratonasData = [];
+
+  quoteItems = [];
+  nextId = 1;
+
+  form = {
+    tab: 'silla',
+    silla:    { model: '', wood: '', fabric: '', color: '', priceOverride: null, editingPrice: false },
+    mesa:     { wood: '', w: '', h: '', base: '', color: '', veteado: '', brillo: '', priceOverride: null, editingPrice: false },
+    circular: { wood: '', w: '', h: '', base: '', color: '', veteado: '', brillo: '', priceOverride: null, editingPrice: false },
+    ratona:   { wood: '', w: '', h: '', priceOverride: null, editingPrice: false },
+    otro:     { nombre: '', detalle: '', precio: '' },
+  };
+
+  cliente = { nombre: '', telefono: '', cuit: '', direccion: '', cp: '' };
+  remitoNumero = '';
+  remitoFecha = '';
+  deliveryDate = '';
+  bultos = '';
+
+  constructor() {
+    const today = new Date().toISOString().split('T')[0];
+    this.remitoFecha = today;
+    this.deliveryDate = today;
+
+    const fechaInput = document.getElementById('remito-fecha');
+    if (fechaInput) {
+      fechaInput.value = today;
+      fechaInput.addEventListener('change', (e) => { this.remitoFecha = e.target.value; });
+    }
+
+    const numeroInput = document.getElementById('remito-numero');
+    if (numeroInput) {
+      numeroInput.addEventListener('input', (e) => { this.remitoNumero = e.target.value; });
+    }
+
+    window.__bardaPrint = () => this.printRemito();
+    this.init();
+  }
+
+  // ─── Utils ─────────────────────────────────────────────────────────
+  titleCase(s) { return s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()); }
+
+  parsePrice(str) {
+    if (!str || !String(str).trim()) return null;
+    const n = parseFloat(String(str).replace(/[$\s.]/g, '').replace(',', '.'));
+    return isNaN(n) ? null : n;
+  }
+
+  fmt(n) {
+    if (n === null || n === undefined) return '—';
+    return '$ ' + Math.round(n).toLocaleString('es-AR');
+  }
+
+  parseNum(v) {
+    if (v === null || v === undefined) return NaN;
+    const s = String(v).trim().replace(',', '.');
+    return parseFloat(s);
+  }
+
+  fmtDate(iso) {
+    if (!iso) return '—';
+    return new Date(iso + 'T12:00:00').toLocaleDateString('es-AR', { day: '2-digit', month: 'long', year: 'numeric' });
+  }
+
+  calcSubtotal() {
+    return this.quoteItems.reduce((s, it) => s + it.unitPrice * it.qty, 0);
+  }
+
+  fabricHasColors(fab) { return (this.chairColorLists[fab] || []).length > 0; }
+
+  // ─── Parsing de datos de Google Sheets (misma lógica que Presupuestos) ───
+  parseChairsRows(rows) {
+    const products = [];
+    let current = null;
+    for (let i = 1; i < rows.length; i++) {
+      const cols = rows[i].map(v => String(v == null ? '' : v));
+      const col0 = cols[0].trim().toUpperCase();
+      if (!col0) continue;
+      if (col0 === 'PETIRIBI' || col0 === 'PARAISO') {
+        if (!current) continue;
+        const prices = {};
+        this.FABRIC_NAMES.forEach((fab, idx) => {
+          const p = this.parsePrice(cols[idx + 1]);
+          if (p !== null) prices[fab] = p;
+        });
+        if (Object.keys(prices).length) current.prices[col0] = prices;
+      } else {
+        current = { name: this.titleCase(cols[0].trim()), prices: {} };
+        products.push(current);
+      }
+    }
+    return products.filter(p => Object.values(p.prices).some(fp => Object.keys(fp).length > 0));
+  }
+
+  parseChairColorLists(rows) {
+    const colors = { Lino: [], Pana: [], Panne: [] };
+    for (let i = 0; i < rows.length; i++) {
+      const c = rows[i].map(v => String(v == null ? '' : v).trim());
+      if (c[8] === 'Colores Lino') continue;
+      if (c[8] && !/^Colores/i.test(c[8])) colors.Lino.push(c[8]);
+      if (c[10] && !/^Colores/i.test(c[10])) colors.Pana.push(c[10]);
+      if (c[11] && !/^Colores/i.test(c[11])) colors.Panne.push(c[11]);
+    }
+    return colors;
+  }
+
+  parseTablesRows(rows) {
+    const tables = [];
+    for (let i = 0; i < rows.length; i++) {
+      const cols = rows[i].map(v => String(v == null ? '' : v));
+      const name = (cols[1] || '').trim();
+      const price = this.parsePrice(cols[2]);
+      if (name && price) tables.push({ name, pricePerM2: price });
+    }
+    return tables;
+  }
+
+  parseMesaOptions(rows) {
+    const baseTypes = [], microColores = [], microVeteados = [], microBrillos = [];
+    for (let i = 0; i < rows.length; i++) {
+      const c = rows[i].map(v => String(v == null ? '' : v).trim());
+      if (c[4] && !/^Tipo/i.test(c[4])) baseTypes.push(c[4]);
+      if (c[6] && !/^Colores/i.test(c[6])) microColores.push(c[6]);
+      if (c[8] && !/^Veteados/i.test(c[8])) microVeteados.push(c[8]);
+      if (c[10] && !/^Brillos/i.test(c[10])) microBrillos.push(c[10]);
+    }
+    return { baseTypes, microColores, microVeteados, microBrillos };
+  }
+
+  // ─── Render principal ──────────────────────────────────────────────
+  renderUI() {
+    const el = document.getElementById('app');
+    const active = document.activeElement;
+    const activeId = (active && active.id) ? active.id : null;
+    let selStart = null, selEnd = null;
+    if (activeId && active && typeof active.selectionStart === 'number') {
+      selStart = active.selectionStart;
+      selEnd = active.selectionEnd;
+    }
+    if (el) {
+      el.innerHTML = this.renderClienteCard() + this.renderAddCard() + this.renderQuoteCard() + this.renderTotalCard();
+    }
+    this.bind();
+    if (activeId) {
+      const newActive = document.getElementById(activeId);
+      if (newActive) {
+        newActive.focus();
+        if (selStart !== null && typeof newActive.setSelectionRange === 'function') {
+          try { newActive.setSelectionRange(selStart, selEnd); } catch (e) {}
+        }
+      }
+    }
+  }
+
+  renderClienteCard() {
+    const c = this.cliente;
+    return `<div class="card no-print">
+      <div class="card-title">Datos del cliente</div>
+      <div class="form-row">
+        <div class="form-group wide">
+          <label>Nombre y Apellido</label>
+          <input type="text" id="cli-nombre" placeholder="Ej. María González" value="${c.nombre || ''}">
+        </div>
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input type="text" id="cli-telefono" placeholder="Ej. +54 9 11 1234-5678" value="${c.telefono || ''}">
+        </div>
+        <div class="form-group">
+          <label>CUIT / CUIL</label>
+          <input type="text" id="cli-cuit" placeholder="Ej. 20-12345678-9" value="${c.cuit || ''}">
+        </div>
+      </div>
+      <div class="form-row" style="margin-top:14px">
+        <div class="form-group wide">
+          <label>Dirección de entrega</label>
+          <input type="text" id="cli-direccion" placeholder="Ej. Av. Corrientes 1234, CABA" value="${c.direccion || ''}">
+        </div>
+        <div class="form-group narrow">
+          <label>C.P.</label>
+          <input type="text" id="cli-cp" placeholder="Ej. 8300" value="${c.cp || ''}">
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // ─── Botón lápiz + badge de precio editable ───────────────────────
+  renderEditablePrice(calcPrice, source, idPrefix) {
+    const hasOverride = source.priceOverride !== null && source.priceOverride !== undefined;
+    const displayPrice = hasOverride ? source.priceOverride : calcPrice;
+    const canEdit = calcPrice !== null || hasOverride;
+
+    if (source.editingPrice) {
+      return `<div class="price-wrap">
+        <input type="text" inputmode="decimal" id="${idPrefix}-price-input" class="price-edit-input"
+          placeholder="Ej. 150000" value="${hasOverride ? source.priceOverride : (calcPrice || '')}">
+        <button class="btn-edit-price active" id="${idPrefix}-price-confirm" title="Confirmar precio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+      </div>`;
+    }
+
+    return `<div class="price-wrap">
+      <div class="price-badge ${hasOverride ? 'overridden' : ''}">${displayPrice ? this.fmt(displayPrice) : '—'}</div>
+      <button class="btn-edit-price" id="${idPrefix}-price-edit-btn" title="Editar precio" ${!canEdit ? 'disabled' : ''}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+      </button>
+    </div>
+    ${hasOverride ? `<div class="price-override-tag" id="${idPrefix}-price-reset" title="Volver al precio calculado">&#8634; Precio editado manualmente — restaurar</div>` : ''}`;
+  }
+
+  bindEditablePrice(source, idPrefix, calcPriceGetter) {
+    const editBtn = document.getElementById(idPrefix + '-price-edit-btn');
+    if (editBtn) editBtn.addEventListener('click', () => {
+      source.editingPrice = true;
+      this.renderUI();
+      const input = document.getElementById(idPrefix + '-price-input');
+      if (input) { input.focus(); input.select(); }
+    });
+
+    const confirmBtn = document.getElementById(idPrefix + '-price-confirm');
+    if (confirmBtn) confirmBtn.addEventListener('click', () => {
+      const input = document.getElementById(idPrefix + '-price-input');
+      const val = input ? this.parsePrice(input.value) : null;
+      const calc = calcPriceGetter();
+      if (val !== null && val > 0 && val !== calc) {
+        source.priceOverride = val;
+      } else {
+        source.priceOverride = null;
+      }
+      source.editingPrice = false;
+      this.renderUI();
+    });
+
+    const priceInput = document.getElementById(idPrefix + '-price-input');
+    if (priceInput) priceInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); const btn = document.getElementById(idPrefix + '-price-confirm'); if (btn) btn.click(); }
+      if (e.key === 'Escape') { source.editingPrice = false; this.renderUI(); }
+    });
+
+    const resetTag = document.getElementById(idPrefix + '-price-reset');
+    if (resetTag) resetTag.addEventListener('click', () => {
+      source.priceOverride = null;
+      this.renderUI();
+    });
+  }
+
+  // ─── Tarjeta "Agregar producto" ────────────────────────────────────
+  renderAddCard() {
+    const t = this.form.tab;
+    const mesaIds     = { wood: 'm-wood', w: 'm-w', h: 'm-h', base: 'm-base', color: 'm-color', veteado: 'm-veteado', brillo: 'm-brillo', qty: 'm-qty', btn: 'btn-mesa', price: 'm' };
+    const circularIds = { wood: 'c-wood', w: 'c-w', h: 'c-h', base: 'c-base', color: 'c-color', veteado: 'c-veteado', brillo: 'c-brillo', qty: 'c-qty', btn: 'btn-circular', price: 'c' };
+
+    const formHTML = t === 'silla' ? this.renderSillaForm() :
+                      t === 'mesa' ? this.renderMesaFormFull(this.form.mesa, this.tablesData, this.mesaOptions, mesaIds, 'Mesa') :
+                      t === 'circular' ? this.renderCircularSection(circularIds) :
+                      t === 'ratona' ? this.renderRatonaForm() :
+                      this.renderOtroForm();
+
+    return `<div class="card no-print">
+      <div class="card-title">Agregar producto</div>
+      <div class="tabs">
+        <button class="tab ${t === 'silla' ? 'active' : ''}" data-tab="silla">Sillas</button>
+        <button class="tab ${t === 'mesa' ? 'active' : ''}" data-tab="mesa">Mesas</button>
+        <button class="tab ${t === 'circular' ? 'active' : ''}" data-tab="circular">Mesas Circ.</button>
+        <button class="tab ${t === 'ratona' ? 'active' : ''}" data-tab="ratona">Ratonas</button>
+        <button class="tab ${t === 'otro' ? 'active' : ''}" data-tab="otro">Otros</button>
+      </div>
+      ${formHTML}
+    </div>`;
+  }
+
+  renderSillaForm() {
+    const f = this.form.silla;
+    const { model, wood, fabric, color } = f;
+    const product = this.chairsData.find(c => c.name === model);
+    const woodOpts = product ? Object.keys(product.prices) : [];
+    const fabricOpts = (product && wood && product.prices[wood]) ? Object.keys(product.prices[wood]) : [];
+    const colorOpts = fabric ? (this.chairColorLists[fabric] || []) : [];
+    const needsColor = colorOpts.length > 0;
+    const calcPrice = (product && wood && fabric) ? (product.prices[wood] && product.prices[wood][fabric]) || null : null;
+    const effectivePrice = (f.priceOverride !== null && f.priceOverride !== undefined) ? f.priceOverride : calcPrice;
+    const canAdd = effectivePrice && (!needsColor || color);
+
+    const colorSel = needsColor ? `
+      <div class="form-group">
+        <label>Color de Tela</label>
+        <select id="s-color">
+          <option value="">Seleccionar color...</option>
+          ${colorOpts.map(c => `<option value="${c}" ${c === color ? 'selected' : ''}>${c}</option>`).join('')}
+        </select>
+      </div>` : '';
+
+    return `<div class="form-row">
+      <div class="form-group wide">
+        <label>Modelo</label>
+        <select id="s-model">
+          <option value="">Seleccionar modelo...</option>
+          ${this.chairsData.map(c => `<option value="${c.name}" ${c.name === model ? 'selected' : ''}>${c.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Madera</label>
+        <select id="s-wood" ${!model ? 'disabled' : ''}>
+          <option value="">—</option>
+          ${woodOpts.map(w => `<option value="${w}" ${w === wood ? 'selected' : ''}>${this.titleCase(w)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tela</label>
+        <select id="s-fabric" ${!wood ? 'disabled' : ''}>
+          <option value="">—</option>
+          ${fabricOpts.map(f2 => `<option value="${f2}" ${f2 === fabric ? 'selected' : ''}>${f2}</option>`).join('')}
+        </select>
+      </div>
+      ${colorSel}
+      <div class="form-group" style="flex:none;min-width:0">
+        <label>Precio unit.</label>
+        ${this.renderEditablePrice(calcPrice, f, 's')}
+      </div>
+      <div class="form-group narrow">
+        <label>Cant.</label>
+        <input type="number" id="s-qty" min="1" value="1">
+      </div>
+      <div class="form-group" style="flex:none;min-width:0;align-self:flex-end">
+        <button class="btn-add" id="btn-silla" ${!canAdd ? 'disabled' : ''}>+ Agregar</button>
+      </div>
+    </div>`;
+  }
+
+  renderMesaFormFull(source, data, opts, ids, label) {
+    const { wood, w, h, base, color, veteado, brillo } = source;
+    const product = data.find(t => t.name === wood);
+    const isMicro = wood === 'Microcemento';
+    const wn = this.parseNum(w), hn = this.parseNum(h);
+    const m2 = (wn > 0 && hn > 0) ? wn * hn : null;
+    const minM2 = (label === 'Mesa') ? 1.6 : null;
+    const billableM2 = (m2 && minM2 && m2 < minM2) ? minM2 : m2;
+    const calcPrice = (product && billableM2) ? product.pricePerM2 * billableM2 : null;
+    const effectivePrice = (source.priceOverride !== null && source.priceOverride !== undefined) ? source.priceOverride : calcPrice;
+    const canAdd = effectivePrice && m2 && base && (!isMicro || (color && veteado && brillo));
+
+    const woodOpts = data.map(t => `<option value="${t.name}" ${t.name === wood ? 'selected' : ''}>${t.name} &mdash; ${this.fmt(t.pricePerM2)}/m²</option>`).join('');
+    const baseOpts = opts.baseTypes.map(b => `<option value="${b}" ${b === base ? 'selected' : ''}>${b}</option>`).join('');
+
+    let microHTML = '';
+    if (isMicro) {
+      microHTML = `<div class="micro-section">
+        <div class="micro-label">Especificaciones Microcemento</div>
+        <div class="form-row">
+          <div class="form-group"><label>Color</label>
+            <select id="${ids.color}" ${!base ? 'disabled' : ''}>
+              <option value="">Seleccionar color...</option>
+              ${opts.microColores.map(c => `<option value="${c}" ${c === color ? 'selected' : ''}>${c}</option>`).join('')}
+            </select></div>
+          <div class="form-group"><label>Veteado</label>
+            <select id="${ids.veteado}" ${!base ? 'disabled' : ''}>
+              <option value="">Seleccionar veteado...</option>
+              ${opts.microVeteados.map(v => `<option value="${v}" ${v === veteado ? 'selected' : ''}>${v}</option>`).join('')}
+            </select></div>
+          <div class="form-group"><label>Brillo</label>
+            <select id="${ids.brillo}" ${!base ? 'disabled' : ''}>
+              <option value="">Seleccionar brillo...</option>
+              ${opts.microBrillos.map(b2 => `<option value="${b2}" ${b2 === brillo ? 'selected' : ''}>${b2}</option>`).join('')}
+            </select></div>
+        </div></div>`;
+    }
+
+    return `<div class="form-row">
+        <div class="form-group wide"><label>Tipo de madera</label>
+          <select id="${ids.wood}"><option value="">Seleccionar madera...</option>${woodOpts}</select></div>
+        <div class="form-group"><label>Tipo de Base *</label>
+          <select id="${ids.base}" ${!wood ? 'disabled' : ''}>
+            <option value="">Seleccionar base...</option>${baseOpts}</select></div>
+      </div>
+      ${microHTML}
+      <div class="form-row">
+        <div class="form-group"><label>Medidas (metros)</label>
+          <div class="dims-wrap">
+            <input type="text" inputmode="decimal" id="${ids.w}" placeholder="Ancho" value="${w || ''}">
+            <span class="dims-sep">&times;</span>
+            <input type="text" inputmode="decimal" id="${ids.h}" placeholder="Largo" value="${h || ''}">
+          </div>
+          ${m2 ? `<div class="dims-m2">${m2.toFixed(2)} m²${billableM2 > m2 ? ' (min: ' + billableM2.toFixed(2) + ' m²)' : ''}</div>` : ''}
+        </div>
+        <div class="form-group" style="flex:none;min-width:0"><label>Precio unit.</label>
+          ${this.renderEditablePrice(calcPrice, source, ids.price)}</div>
+        <div class="form-group narrow"><label>Cant.</label>
+          <input type="number" id="${ids.qty}" min="1" value="1"></div>
+        <div class="form-group" style="flex:none;min-width:0;align-self:flex-end">
+          <button class="btn-add" id="${ids.btn}" ${!canAdd ? 'disabled' : ''}>+ Agregar</button></div>
+      </div>`;
+  }
+
+  renderCircularSection(ids) {
+    if (!this.circularData.length) {
+      return `<div class="pending-msg">&#9203; Para activar <strong>Mesas Circulares</strong>, tu Google Apps Script debe retornar <code>circularTables</code>.<br>Revisá que el nombre de la hoja coincida exactamente con <code>Mesas CIrculares</code>.</div>`;
+    }
+    return this.renderMesaFormFull(this.form.circular, this.circularData, this.circularOptions, ids, 'Mesa Circular');
+  }
+
+  renderRatonaForm() {
+    const f = this.form.ratona;
+    const { wood, w, h } = f;
+    const product = this.ratonasData.find(t => t.name === wood);
+    const wn = this.parseNum(w), hn = this.parseNum(h);
+    const m2 = (wn > 0 && hn > 0) ? wn * hn : null;
+    const minM2 = 1.4;
+    const billableM2 = (m2 && m2 < minM2) ? minM2 : m2;
+    const calcPrice = (product && billableM2) ? product.pricePerM2 * billableM2 : null;
+    const effectivePrice = (f.priceOverride !== null && f.priceOverride !== undefined) ? f.priceOverride : calcPrice;
+
+    return `<div class="form-row">
+      <div class="form-group wide"><label>Tipo de madera</label>
+        <select id="r-wood"><option value="">Seleccionar madera...</option>
+          ${this.ratonasData.map(t => `<option value="${t.name}" ${t.name === wood ? 'selected' : ''}>${t.name} &mdash; ${this.fmt(t.pricePerM2)}/m²</option>`).join('')}
+        </select></div>
+      <div class="form-group"><label>Medidas (metros)</label>
+        <div class="dims-wrap">
+          <input type="text" inputmode="decimal" id="r-w" placeholder="Ancho" value="${w || ''}">
+          <span class="dims-sep">&times;</span>
+          <input type="text" inputmode="decimal" id="r-h" placeholder="Largo" value="${h || ''}">
+        </div>
+        ${m2 ? `<div class="dims-m2">${m2.toFixed(2)} m²${billableM2 > m2 ? ' (min: ' + billableM2.toFixed(2) + ' m²)' : ''}</div>` : ''}
+      </div>
+      <div class="form-group" style="flex:none;min-width:0"><label>Precio unit.</label>
+        ${this.renderEditablePrice(calcPrice, f, 'r')}</div>
+      <div class="form-group narrow"><label>Cant.</label><input type="number" id="r-qty" min="1" value="1"></div>
+      <div class="form-group" style="flex:none;min-width:0;align-self:flex-end">
+        <button class="btn-add" id="btn-ratona" ${!effectivePrice ? 'disabled' : ''}>+ Agregar</button></div>
+    </div>`;
+  }
+
+  renderOtroForm() {
+    const f = this.form.otro;
+    const { nombre, detalle, precio } = f;
+    const precioNum = this.parsePrice(precio);
+    const canAdd = nombre && nombre.trim() && precioNum && precioNum > 0;
+    return `<div class="form-row">
+      <div class="form-group wide">
+        <label>Nombre Producto</label>
+        <input type="text" id="o-nombre" placeholder="Ej. Reposera reclinable" value="${nombre || ''}">
+      </div>
+      <div class="form-group wide">
+        <label>Detalle</label>
+        <input type="text" id="o-detalle" placeholder="Ej. Madera de pino, tela impermeable" value="${detalle || ''}">
+      </div>
+      <div class="form-group">
+        <label>Precio unit.</label>
+        <input type="text" inputmode="decimal" id="o-precio" placeholder="Ej. 150000" value="${precio || ''}">
+      </div>
+      <div class="form-group narrow">
+        <label>Cant.</label>
+        <input type="number" id="o-qty" min="1" value="1">
+      </div>
+      <div class="form-group" style="flex:none;min-width:0;align-self:flex-end">
+        <button class="btn-add" id="btn-otro" ${!canAdd ? 'disabled' : ''}>+ Agregar</button>
+      </div>
+    </div>`;
+  }
+
+  // ─── Tabla del remito ──────────────────────────────────────────────
+  renderQuoteCard() {
+    const rows = this.quoteItems.map(it => `
+      <tr data-id="${it.id}">
+        <td><div class="td-name">${it.name}</div>${it.detail ? `<div class="td-detail">${it.detail}</div>` : ''}</td>
+        <td>
+          <div class="qty-ctrl no-print">
+            <button class="qty-btn" data-action="dec" data-id="${it.id}">&minus;</button>
+            <span class="qty-num">${it.qty}</span>
+            <button class="qty-btn" data-action="inc" data-id="${it.id}">+</button>
+          </div>
+          <span class="print-qty">${it.qty}</span>
+        </td>
+        <td>${this.fmt(it.unitPrice)}</td>
+        <td class="td-right td-strong">${this.fmt(it.unitPrice * it.qty)}</td>
+        <td class="no-print"><button class="btn-rm" data-id="${it.id}" title="Eliminar">&times;</button></td>
+      </tr>`).join('');
+
+    return `<div class="card">
+      <div class="card-title">Detalle del remito</div>
+      ${this.quoteItems.length === 0
+        ? `<div class="quote-empty">Aún no hay productos en el remito.</div>`
+        : `<div class="table-scroll"><table>
+            <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unit.</th><th style="text-align:right">Subtotal</th><th class="no-print" style="width:40px"></th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table></div>`
+      }
+    </div>`;
+  }
+
+  renderTotalCard() {
+    const subtotal = this.calcSubtotal();
+    return `<div class="card">
+      <div class="card-title">Total y bultos</div>
+      <div class="summary-wrap">
+        <div class="summary-box">
+          <div class="summary-row total-row">
+            <span class="total-label">Total</span>
+            <span class="total-value">${this.fmt(subtotal)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="bultos-box">
+        <span class="bultos-label">Cantidad de Bultos</span>
+        <input type="number" id="bultos-input" class="bultos-input" min="0" step="1" placeholder="0" value="${this.bultos || ''}">
+      </div>
+      <div style="border-top:1.5px solid var(--sand);margin-top:20px;padding-top:20px">
+        <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--terra);font-weight:700;margin-bottom:14px">Fecha de entrega</div>
+        <div class="form-row">
+          <div class="form-group" style="flex:0 0 240px">
+            <label>Fecha de entrega</label>
+            <input type="date" id="delivery-date" value="${this.deliveryDate || ''}">
+          </div>
+        </div>
+      </div>
+      <div class="actions no-print" style="margin-top:24px">
+        <button class="btn-clear" id="btn-clear">Limpiar remito</button>
+        <button class="btn-print" onclick="window.__bardaPrint()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+          Imprimir / PDF
+        </button>
+      </div>
+    </div>`;
+  }
+
+  // ─── Bind ──────────────────────────────────────────────────────────
+  bind() {
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => { this.form.tab = btn.dataset.tab; this.renderUI(); });
+    });
+
+    // Cliente
+    const cliNombre = document.getElementById('cli-nombre');
+    const cliTelefono = document.getElementById('cli-telefono');
+    const cliCuit = document.getElementById('cli-cuit');
+    const cliDireccion = document.getElementById('cli-direccion');
+    const cliCp = document.getElementById('cli-cp');
+    if (cliNombre) cliNombre.addEventListener('input', (e) => { this.cliente.nombre = e.target.value; });
+    if (cliTelefono) cliTelefono.addEventListener('input', (e) => { this.cliente.telefono = e.target.value; });
+    if (cliCuit) cliCuit.addEventListener('input', (e) => { this.cliente.cuit = e.target.value; });
+    if (cliDireccion) cliDireccion.addEventListener('input', (e) => { this.cliente.direccion = e.target.value; });
+    if (cliCp) cliCp.addEventListener('input', (e) => { this.cliente.cp = e.target.value; });
+
+    // Sillas
+    const sModel = document.getElementById('s-model');
+    const sWood = document.getElementById('s-wood');
+    const sFabric = document.getElementById('s-fabric');
+    const sColor = document.getElementById('s-color');
+    if (sModel) sModel.addEventListener('change', () => {
+      this.form.silla = { model: sModel.value, wood: '', fabric: '', color: '', priceOverride: null, editingPrice: false };
+      this.renderUI();
+    });
+    if (sWood) sWood.addEventListener('change', () => {
+      this.form.silla.wood = sWood.value; this.form.silla.fabric = ''; this.form.silla.color = '';
+      this.form.silla.priceOverride = null;
+      this.renderUI();
+    });
+    if (sFabric) sFabric.addEventListener('change', () => {
+      this.form.silla.fabric = sFabric.value; this.form.silla.color = '';
+      this.form.silla.priceOverride = null;
+      this.renderUI();
+    });
+    if (sColor) sColor.addEventListener('change', () => { this.form.silla.color = sColor.value; this.renderUI(); });
+
+    this.bindEditablePrice(this.form.silla, 's', () => {
+      const f = this.form.silla;
+      const product = this.chairsData.find(c => c.name === f.model);
+      return (product && f.wood && f.fabric && product.prices[f.wood]) ? (product.prices[f.wood][f.fabric] || null) : null;
+    });
+
+    const btnSilla = document.getElementById('btn-silla');
+    if (btnSilla) btnSilla.addEventListener('click', () => {
+      const f = this.form.silla;
+      const product = this.chairsData.find(c => c.name === f.model);
+      const calcPrice = product && product.prices[f.wood] && product.prices[f.wood][f.fabric];
+      const price = (f.priceOverride !== null && f.priceOverride !== undefined) ? f.priceOverride : calcPrice;
+      if (!price) return;
+      const needsColor = this.fabricHasColors(f.fabric);
+      if (needsColor && !f.color) return;
+      const qty = parseInt((document.getElementById('s-qty') || {}).value) || 1;
+      let detail = this.titleCase(f.wood) + ' · ' + f.fabric;
+      if (needsColor && f.color) detail += ' · Color: ' + f.color;
+      this.quoteItems.push({ id: this.nextId++, name: f.model, detail, unitPrice: price, qty });
+      this.form.silla = { model: '', wood: '', fabric: '', color: '', priceOverride: null, editingPrice: false };
+      this.renderUI();
+    });
+
+    // Mesas y Circulares
+    const mesaIds     = { wood: 'm-wood', w: 'm-w', h: 'm-h', base: 'm-base', color: 'm-color', veteado: 'm-veteado', brillo: 'm-brillo', qty: 'm-qty', btn: 'btn-mesa', price: 'm' };
+    const circularIds = { wood: 'c-wood', w: 'c-w', h: 'c-h', base: 'c-base', color: 'c-color', veteado: 'c-veteado', brillo: 'c-brillo', qty: 'c-qty', btn: 'btn-circular', price: 'c' };
+    this.bindMesaForm(this.form.mesa, this.tablesData, this.mesaOptions, mesaIds, 'Mesa');
+    this.bindMesaForm(this.form.circular, this.circularData, this.circularOptions, circularIds, 'Mesa Circular');
+
+    // Ratonas
+    const rWood = document.getElementById('r-wood');
+    const rW = document.getElementById('r-w');
+    const rH = document.getElementById('r-h');
+    if (rWood) rWood.addEventListener('change', () => { this.form.ratona.wood = rWood.value; this.form.ratona.priceOverride = null; this.renderUI(); });
+    if (rW) rW.addEventListener('input', () => { this.form.ratona.w = rW.value; this.form.ratona.priceOverride = null; this.renderUI(); });
+    if (rH) rH.addEventListener('input', () => { this.form.ratona.h = rH.value; this.form.ratona.priceOverride = null; this.renderUI(); });
+
+    this.bindEditablePrice(this.form.ratona, 'r', () => {
+      const f = this.form.ratona;
+      const product = this.ratonasData.find(t => t.name === f.wood);
+      const wn = this.parseNum(f.w), hn = this.parseNum(f.h);
+      if (!product || !wn || !hn) return null;
+      const m2 = wn * hn;
+      const billableM2 = m2 < 1.4 ? 1.4 : m2;
+      return product.pricePerM2 * billableM2;
+    });
+
+    const btnRatona = document.getElementById('btn-ratona');
+    if (btnRatona) btnRatona.addEventListener('click', () => {
+      const f = this.form.ratona;
+      const product = this.ratonasData.find(t => t.name === f.wood);
+      const wn = this.parseNum(f.w), hn = this.parseNum(f.h);
+      if (!product || !wn || !hn) return;
+      const m2 = wn * hn;
+      const minM2 = 1.4;
+      const billableM2 = (m2 < minM2) ? minM2 : m2;
+      const calcPrice = product.pricePerM2 * billableM2;
+      const price = (f.priceOverride !== null && f.priceOverride !== undefined) ? f.priceOverride : calcPrice;
+      this.quoteItems.push({
+        id: this.nextId++,
+        name: 'Mesa Ratona ' + f.wood,
+        detail: wn + 'm × ' + hn + 'm = ' + m2.toFixed(2) + 'm² · ' + this.fmt(product.pricePerM2) + '/m²',
+        unitPrice: price,
+        qty: parseInt((document.getElementById('r-qty') || {}).value) || 1
+      });
+      this.form.ratona = { wood: '', w: '', h: '', priceOverride: null, editingPrice: false };
+      this.renderUI();
+    });
+
+    // Otros
+    const oNombre = document.getElementById('o-nombre');
+    const oDetalle = document.getElementById('o-detalle');
+    const oPrecio = document.getElementById('o-precio');
+    if (oNombre) oNombre.addEventListener('input', (e) => { this.form.otro.nombre = e.target.value; this.renderUI(); });
+    if (oDetalle) oDetalle.addEventListener('input', (e) => { this.form.otro.detalle = e.target.value; });
+    if (oPrecio) oPrecio.addEventListener('input', (e) => { this.form.otro.precio = e.target.value; this.renderUI(); });
+    const btnOtro = document.getElementById('btn-otro');
+    if (btnOtro) btnOtro.addEventListener('click', () => {
+      const f = this.form.otro;
+      const precioNum = this.parsePrice(f.precio);
+      if (!f.nombre || !f.nombre.trim() || !precioNum || precioNum <= 0) return;
+      const qty = parseInt((document.getElementById('o-qty') || {}).value) || 1;
+      this.quoteItems.push({ id: this.nextId++, name: f.nombre.trim(), detail: f.detalle ? f.detalle.trim() : '', unitPrice: precioNum, qty });
+      this.form.otro = { nombre: '', detalle: '', precio: '' };
+      this.renderUI();
+    });
+
+    // Quote items
+    document.querySelectorAll('[data-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = parseInt(btn.dataset.id);
+        const item = this.quoteItems.find(it => it.id === id);
+        if (!item) return;
+        if (btn.dataset.action === 'inc') item.qty++;
+        else if (item.qty > 1) item.qty--;
+        this.renderUI();
+      });
+    });
+    document.querySelectorAll('.btn-rm').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = parseInt(btn.dataset.id);
+        this.quoteItems = this.quoteItems.filter(it => it.id !== id);
+        this.renderUI();
+      });
+    });
+
+    // Bultos + fecha de entrega
+    const bultosInput = document.getElementById('bultos-input');
+    if (bultosInput) bultosInput.addEventListener('input', (e) => { this.bultos = e.target.value; });
+    const deliveryInput = document.getElementById('delivery-date');
+    if (deliveryInput) deliveryInput.addEventListener('change', (e) => { this.deliveryDate = e.target.value; });
+
+    // Limpiar
+    const btnClear = document.getElementById('btn-clear');
+    if (btnClear) btnClear.addEventListener('click', () => {
+      if (!this.quoteItems.length) return;
+      if (!confirm('¿Limpiar todo el remito?')) return;
+      this.quoteItems = [];
+      this.bultos = '';
+      this.renderUI();
+    });
+  }
+
+  bindMesaForm(source, data, opts, ids, label) {
+    const get = (id) => document.getElementById(id);
+
+    const elWood = get(ids.wood), elBase = get(ids.base), elColor = get(ids.color);
+    const elVeteado = get(ids.veteado), elBrillo = get(ids.brillo), elW = get(ids.w), elH = get(ids.h);
+
+    if (elWood) elWood.addEventListener('change', () => {
+      source.wood = elWood.value;
+      source.base = ''; source.color = ''; source.veteado = ''; source.brillo = '';
+      source.priceOverride = null;
+      this.renderUI();
+    });
+    if (elBase) elBase.addEventListener('change', () => { source.base = elBase.value; source.priceOverride = null; this.renderUI(); });
+    if (elColor) elColor.addEventListener('change', () => { source.color = elColor.value; this.renderUI(); });
+    if (elVeteado) elVeteado.addEventListener('change', () => { source.veteado = elVeteado.value; this.renderUI(); });
+    if (elBrillo) elBrillo.addEventListener('change', () => { source.brillo = elBrillo.value; this.renderUI(); });
+    if (elW) elW.addEventListener('input', () => { source.w = elW.value; source.priceOverride = null; this.renderUI(); });
+    if (elH) elH.addEventListener('input', () => { source.h = elH.value; source.priceOverride = null; this.renderUI(); });
+
+    this.bindEditablePrice(source, ids.price, () => {
+      const product = data.find(t => t.name === source.wood);
+      const wn = this.parseNum(source.w), hn = this.parseNum(source.h);
+      if (!product || !wn || !hn) return null;
+      const m2 = wn * hn;
+      const minM2 = (label === 'Mesa') ? 1.6 : null;
+      const billableM2 = (minM2 && m2 < minM2) ? minM2 : m2;
+      return product.pricePerM2 * billableM2;
+    });
+
+    const btnEl = get(ids.btn);
+    if (btnEl) btnEl.addEventListener('click', () => {
+      const { wood, w, h, base, color, veteado, brillo } = source;
+      const product = data.find(t => t.name === wood);
+      const wn = this.parseNum(w), hn = this.parseNum(h);
+      if (!product || !wn || !hn || !base) return;
+      const isMicro = wood === 'Microcemento';
+      if (isMicro && (!color || !veteado || !brillo)) return;
+      const m2 = wn * hn;
+      const minM2 = (label === 'Mesa') ? 1.6 : null;
+      const billableM2 = (minM2 && m2 < minM2) ? minM2 : m2;
+      const calcPrice = product.pricePerM2 * billableM2;
+      const price = (source.priceOverride !== null && source.priceOverride !== undefined) ? source.priceOverride : calcPrice;
+      let detail = wn + 'm × ' + hn + 'm = ' + m2.toFixed(2) + 'm² · ' + this.fmt(product.pricePerM2) + '/m² · Base: ' + base;
+      if (isMicro) detail += ' · ' + color + ' · ' + veteado + ' · ' + brillo;
+      this.quoteItems.push({ id: this.nextId++, name: label + ' ' + wood, detail, unitPrice: price, qty: parseInt((get(ids.qty) || {}).value) || 1 });
+      source.wood = ''; source.w = ''; source.h = ''; source.base = ''; source.color = ''; source.veteado = ''; source.brillo = '';
+      source.priceOverride = null; source.editingPrice = false;
+      this.renderUI();
+    });
+  }
+
+  // ─── Fetch de lista de precios ──────────────────────────────────────
+  async init() {
+    try {
+      const res = await fetch(this.API_URL);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+
+      this.chairsData = this.parseChairsRows(data.chairs || []);
+      this.chairColorLists = this.parseChairColorLists(data.chairs || []);
+      this.tablesData = this.parseTablesRows(data.tables || []);
+      this.mesaOptions = this.parseMesaOptions(data.tables || []);
+      this.ratonasData = this.parseTablesRows(data.ratonas || []);
+
+      if (data.circularTables && data.circularTables.length) {
+        this.circularData = this.parseTablesRows(data.circularTables);
+        const cOpts = this.parseMesaOptions(data.circularTables);
+        this.circularOptions = cOpts.baseTypes.length > 0 ? cOpts : this.mesaOptions;
+      } else {
+        this.circularData = [];
+        this.circularOptions = this.mesaOptions;
+      }
+
+      this.renderUI();
+    } catch (err) {
+      const el = document.getElementById('app');
+      if (el) el.innerHTML = `<div class="card"><div class="state-msg" style="color:var(--error)"><div style="font-size:32px;margin-bottom:12px">&#9888;</div><strong>No se pudo cargar la lista de precios</strong><br><small style="color:var(--stone);margin-top:8px;display:block">${err.message}</small></div></div>`;
+    }
+  }
+
+  printRemito() {
+    window.print();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  new RemitoApp();
+});
+</script>
+</body>
+</html>
